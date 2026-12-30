@@ -69,7 +69,14 @@
 .best-scroll .best-table td:last-child{font-weight:700}
 @media(max-width:1000px){.channel-summary .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:690px){.channel-summary .kpi{min-height:98px}.channel-summary .kpi .label{font-size:12px}.channel-summary .kpi .value{font-size:25px}}
-</style></head><body><aside><div class="brand">MGT.</div><div class="subbrand">경영 정보 시스템 · 2027 <span class="revision">v2.4</span></div><nav class="nav" id="nav"></nav><div class="sidefoot">전략기획 · 경영 관리<br>Excel 기반 로컬 데이터 분석<br>로컬 파일 열람 전용</div></aside><main><header class="top"><div><div class="eyebrow">MANAGEMENT DASHBOARD</div><h1 id="title">EXECUTIVE SUMMARY</h1></div><div class="top-actions"><span id="badge" class="pill demo">예시 데이터</span><button class="btn secondary" id="print">인쇄 / PDF</button><button class="btn" id="dataBtn">데이터 불러오기</button></div></header><div class="toolbar" id="toolbar"><strong>보고 주차</strong><select id="year" aria-label="보고 연도"><option>2026</option><option>2027</option></select><select id="week" aria-label="보고 주차"></select><span class="period" id="period"></span></div><div id="content"></div><div class="footer">경영대시보드 · 금액: 억원(VAT 제외), 별도 표기된 경우 제외 · 미수신/확인 불가는 —</div></main>
+
+.supply-steps{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1.13fr);gap:8px;align-items:stretch;margin:8px 0 20px}
+.supply-steps .kpi{min-width:0;padding:13px 10px;min-height:112px;border:1px solid #d7e2ed;border-top:3px solid #4675a5;border-radius:8px}.supply-steps .kpi:last-child{border-top-color:#18875b;background:#effaf2}.supply-steps .kpi .label{font-size:12px;line-height:1.35}.supply-steps .kpi .value{font-size:clamp(20px,1.7vw,29px);white-space:nowrap}.supply-steps small{font-size:12px}.supply-steps .kpi .detail{font-size:11px;line-height:1.4}.flow-arrow{align-self:center;text-align:center;font-weight:bold;font-size:18px;color:#6c849d}
+.alloc-bar{display:flex;overflow:hidden;border-radius:8px;height:66px;margin:16px 0 9px;background:#f0f4f7}.alloc-segment{min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;overflow:hidden;text-align:center;white-space:nowrap;font-size:11px;color:#153551}.alloc-segment b{font-size:18px}.alloc-bar .received,.alloc-legend .received{background:#24588d;color:#fff}.alloc-bar .remaining,.alloc-legend .remaining{background:#91b4d8}.alloc-bar .room,.alloc-legend .room{background:#b2dfc0}.alloc-bar .unknown,.alloc-legend .unknown{background:repeating-linear-gradient(135deg,#dce1e7,#dce1e7 7px,#eef0f3 7px,#eef0f3 14px)}
+.alloc-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#3f566d;padding:2px 0 4px}.alloc-legend span{display:flex;align-items:center;gap:6px}.alloc-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}.room-value{color:#087a49;font-weight:800}
+@media(max-width:1070px){.supply-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-arrow{display:none}}
+@media(max-width:620px){.supply-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.supply-steps .kpi:last-child{grid-column:1/-1}.supply-steps .kpi .value{font-size:23px}.alloc-segment span{display:none}.alloc-segment b{font-size:15px}.alloc-bar{height:48px}.alloc-legend{gap:8px}}
+</style></head><body><aside><div class="brand">MGT.</div><div class="subbrand">경영 정보 시스템 · 2027 <span class="revision">v2.5</span></div><nav class="nav" id="nav"></nav><div class="sidefoot">전략기획 · 경영 관리<br>Excel 기반 로컬 데이터 분석<br>로컬 파일 열람 전용</div></aside><main><header class="top"><div><div class="eyebrow">MANAGEMENT DASHBOARD</div><h1 id="title">EXECUTIVE SUMMARY</h1></div><div class="top-actions"><span id="badge" class="pill demo">예시 데이터</span><button class="btn secondary" id="print">인쇄 / PDF</button><button class="btn" id="dataBtn">데이터 불러오기</button></div></header><div class="toolbar" id="toolbar"><strong>보고 주차</strong><select id="year" aria-label="보고 연도"><option>2026</option><option>2027</option></select><select id="week" aria-label="보고 주차"></select><span class="period" id="period"></span></div><div id="content"></div><div class="footer">경영대시보드 · 금액: 억원(VAT 제외), 별도 표기된 경우 제외 · 미수신/확인 불가는 —</div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), n=v=>typeof v==='number'&&Number.isFinite(v)?v:null, sum=a=>a.reduce((s,x)=>s+(n(x)??0),0), allsum=a=>a.length&&a.every(x=>n(x)!==null)?sum(a):null, div=(a,b)=>n(a)!==null&&n(b)!==null&&b!==0?a/b:null, growth=(a,b)=>div(a,b)==null?null:div(a,b)-1, sub=(a,b)=>n(a)!==null&&n(b)!==null?a-b:null, fmt=(v,d=1)=>n(v)===null?'—':v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}), money=v=>fmt(n(v)===null?null:v/1e8), pct=v=>n(v)===null?'—':fmt(v*100,1)+'%', integer=v=>fmt(v,0), signed=v=>n(v)===null?'—':(v>=0?'+':'')+fmt(v*100,1)+'%', cls=v=>n(v)===null?'muted':v<0?'neg':'pos', tag=(v,t)=>'<span class="'+cls(v)+'">'+esc(t)+'</span>';
@@ -77,7 +84,7 @@ const day=(y,m,d)=>Math.floor(Date.UTC(y,m-1,d)/86400000), date=d=>new Date(d*86
 const onlineChannels=['온라인','자사몰','외부몰'],retailChannels=['백화점','대리점',...onlineChannels],scopeMembers=[...retailChannels,'총판'];const members=s=>s==='전사'?scopeMembers:s==='리테일'?retailChannels:s==='오프라인 소계'?['백화점','대리점']:s==='온라인 소계'||s==='온라인'?onlineChannels:[s];const applicable=(r,s)=>members(s).includes(r.ch), scopeMatch=(r,s)=>s==='전사'||r.scope===s;
 const tables=[['overview','01','EXECUTIVE SUMMARY'],['channel','02','유통별 분석'],['product','03','신상품 분석'],['budget','04','예산/발주/입고 현황 분석'],['production','05','생산 납기(동인) 현황'],['data','06','데이터 관리']];
 let model=null, planFile=null, mainFile=null, tab='overview', selectedScope='리테일', selectedMetric='initial', filterGroup='전체', filterProducer='전체', filterStatus='전체', searchText='', loading=false, detailFile=null, rateFile=null;
-function emptyModel(){return {actual:[],salesDetail:[],styleRates:[],firstReceipt:new Map(),monthly:[],daily:new Map(),nt:[],official:new Map(),seasonActual:[],top:[],rateTop:[],fiscal:[],fiscalPlan:[],fiscalReceipt:[],productBudget:[],production:[],producer:[],promise:[],detail:[],vat:1.1,report:wstart(2027,11),demo:false,files:[]}}
+function emptyModel(){return {actual:[],salesDetail:[],styleRates:[],firstReceipt:new Map(),monthly:[],daily:new Map(),nt:[],official:new Map(),seasonActual:[],top:[],rateTop:[],fiscal:[],fiscalPlan:[],fiscalReceipt:[],productReceipt:[],productReceiptLoaded:false,productBudget:[],production:[],producer:[],promise:[],detail:[],vat:1.1,report:wstart(2027,11),demo:false,files:[]}}
 function demo(){let m=emptyModel();m.demo=true;for(let d=day(2026,1,1);d<=day(2027,3,21);d++)for(let ci=0;ci<4;ci++)for(let gi=0;gi<3;gi++){let v=(1.1+ci*.35+gi*.26)*1.1e6*(date(d).getUTCDay()===0||date(d).getUTCDay()===6?1.42:1)*(1+.14*Math.sin(d*.38+ci+gi))*(year(d)===2027?1.12:1);m.actual.push({d,ch:channels[ci],g:groups[gi],qty:Math.round(v/42000),paid:v,initial:v/0.84,cost:v*.30,nqty:Math.round(v*.72/42000),npaid:v*.72,ninitial:v*.72/.89,ncost:v*.21});}
 for(let y of [2026,2027])for(let mo=1;mo<=12;mo++){let d=day(y,mo,1);for(let ci=0;ci<4;ci++)for(let gi=0;gi<3;gi++){let paid=1.5e6*(1+ci*.18+gi*.14)*(monthend(d)-d+1)*(1+.25*Math.sin((mo-2)*.6))*(y===2027?1.22:1);m.monthly.push({d,ch:channels[ci],g:groups[gi],paid,initial:paid/.85,npaid:paid*.70,ninitial:paid*.70/.9,cost:paid*.30})}for(let dd=d;dd<=monthend(d);dd++){let rt=sum(m.monthly.filter(r=>r.d===d&&r.ch!=='총판').map(r=>r.paid))/(monthend(d)-d+1), wh=sum(m.monthly.filter(r=>r.d===d&&r.ch==='총판').map(r=>r.paid))/(monthend(d)-d+1);m.daily.set(dd,{retail:rt,wh,all:rt+wh,confirmed:false});if(y===2027){m.official.set(dd,{retail:rt,wh,all:rt+wh});for(let s of ['리테일','총판'])for(let [g,se] of category){let gp=sum(m.monthly.filter(r=>r.d===d&&r.g===g&&(s==='총판'?r.ch==='총판':r.ch!=='총판')).map(r=>r.npaid))/(monthend(d)-d+1);let k=g==='용품'?1:g==='퍼포먼스'?(se==='SS'?.65:.35):(se==='SS'?.55:se==='FW'?.40:.05);m.nt.push({d:dd,scope:s,g,se,paid:gp*k,initial:gp*k/.9,cost:gp*k*.28,qty:Math.round(gp*k/42000)})}}}}
 for(let r of m.actual){let scope=r.ch==='총판'?'총판':'리테일',cs=category.filter(x=>x[0]===r.g);for(let [g,se] of cs)m.seasonActual.push({d:r.d,scope,g,se,paid:r.npaid/cs.length})}
@@ -98,7 +105,7 @@ for(let [gi,g] of groups.entries()){
  let annual=0,received=0;
  for(let mo=1;mo<=12;mo++){let d=day(2027,mo,1),v=(7+gi*3+2*Math.sin(mo*.8))*1e8;annual+=v;m.fiscalPlan.push({y:2027,py:mo>=10?2028:2027,mo,g,cost:v});if(d<=m.report+6){let rd=Math.min(monthend(d),m.report+6),a=v*(mo===3?.52:.86+gi*.03);received+=a;m.fiscalReceipt.push({d:rd,g,cost:a});}}
  let y28=sum(m.fiscalPlan.filter(x=>x.g===g&&x.py===2028).map(x=>x.cost))/1e8,B=annual/1e8,A=received/1e8,pre=4+gi,prod=B-y28+pre,ord=prod*.76,cf=ord*.8,ri=pre*.9+A*.8,rem=Math.max(0,ord-ri);
- m.fiscal.push([null,g,B,B-y28,y28,Math.max(0,(B-y28)*.74-A),cf,A,B-A,A/B,null,null]);
+ let fiscalOrd=B*.78,fiscalRem=Math.max(0,fiscalOrd-A);m.fiscal.push([null,g,B,B-y28,y28,fiscalRem,fiscalOrd,A,B-A,A/B,A+fiscalRem,A+fiscalRem-B]);
  m.productBudget.push([null,g,pre,B-y28,prod,ord,cf,rem,ri,prod-ri,ri/prod,ord/prod]);
 }
 let demoStatuses=['준수','준수','지연완납','미완납','미도래'];
@@ -153,7 +160,29 @@ function chart(data){let W=650,H=235,l=47,r=18,t=28,b=31,vals=data.flatMap(d=>[d
 function trend(c,mode){let title=mode==='monthly'?'월별 매출 추이':'최근 8주 매출 추이';return '<div class="grid2">'+['전사','리테일'].map(s=>panel(s+' '+title,chart(chartData(c,s,mode)),'억원')).join('')+'</div>'}
 function monthCompare(c){let data1=chartData(c,'전사','monthly'),data2=chartData(c,'리테일','monthly');return table(['월','전년 전사','올해 전사 목표','올해 전사 실적','전년 리테일','올해 리테일 목표','올해 리테일 실적'],data1.map((d,i)=>({cells:[d.x,money(d.prev),money(d.plan),money(d.act),money(data2[i].prev),money(data2[i].plan),money(data2[i].act)]})))}
 function snapshotTotal(rows,i){let rs=rows.filter(r=>r[1]!=='합계');return rs.length?allsum(rs.map(r=>n(r[i]))):null}
-function fiscalSummary(){let b=snapshotTotal(model.fiscal,2),a=snapshotTotal(model.fiscal,7),pb=snapshotTotal(model.productBudget,4),po=snapshotTotal(model.productBudget,5),pa=snapshotTotal(model.productBudget,8);return {b,a,pb,po,pa}}
+function productReceiptMatch(){
+ let keys=new Map();
+ for(let r of model.detail){let k=String(r[22]??'').trim();if(!k)continue;if(keys.has(k))keys.set(k,null);else keys.set(k,r[19]==='품번/차수 일치'?r[1]:null)}
+ let results=new Map();
+ for(let x of model.productReceipt){let v=results.get(x.g)||{rawTotal:0,matched:0};v.rawTotal+=x.cost;if(keys.get(x.key)===x.g)v.matched+=x.cost;results.set(x.g,v)}
+ return results;
+}
+function budgetRows(kind){
+ let source=kind==='fiscal'?model.fiscal:model.productBudget,matched=kind==='product'?productReceiptMatch():new Map();
+ return source.filter(r=>r[1]!=='합계').map(r=>{
+  let g=r[1],f=kind==='fiscal',B=n(r[f?2:4]),A=n(r[f?7:8]),O=f&&!model.demo?null:n(r[f?6:5]),R=n(r[f?5:7]),M=null;
+  if(model.demo)M=A;
+  else if(!f&&model.productReceiptLoaded){let a=matched.get(g)||{rawTotal:0,matched:0};if(A!==null&&Math.abs(a.rawTotal-A)<.00001)M=a.matched}
+  let gap=sub(A,M),complete=!f||model.demo,room=complete?sub(sub(B,A),R):null,forecast=complete&&A!==null&&R!==null?A+R:null;
+  let provisional=!f&&!model.demo&&(M===null||Math.abs(gap??0)>.00001);
+  return {g,B,A,O,R,M,gap,room,forecast,provisional,complete}
+ })
+}
+function supplyTotal(rows){
+ let obj={};for(let k of ['B','A','O','R','M','gap','room','forecast'])obj[k]=rows.length?allsum(rows.map(x=>x[k])):null;
+ obj.provisional=rows.some(x=>x.provisional);obj.complete=rows.length>0&&rows.every(x=>x.complete);return obj
+}
+function fiscalSummary(){let fy=supplyTotal(budgetRows('fiscal')),py=supplyTotal(budgetRows('product'));return {b:fy.B,a:fy.A,pb:py.B,po:py.O,pa:py.A,fy,py}}
 function donginSummary(){return model.producer.find(r=>r[1]==='동인 직접')||[]}
 function jumpButton(tab,label){return '<button class="btn secondary detail-link" data-tab="'+tab+'">'+esc(label)+' →</button>'}
 function execSales(c,newOnly=false){
@@ -169,13 +198,13 @@ function overview(c){
  let f=fiscalSummary(),d=donginSummary(),asof=ymd(model.report+6),same=c.b===model.report+6;
  let p=model.promise.find(r=>serial(r[1])===c.a),rt=actual(c.a,c.b,'리테일'),ri=actual(c.a,c.b,'리테일','initial'),rc=actual(c.a,c.b,'리테일','cost');
  let sales=panel('유통별 분석',execSales(c,false)+jumpButton('channel','유통별 상세'),'실결제 · 억원')+panel('신상품 분석',execSales(c,true)+jumpButton('product','신상품 상세'),'리테일 · 최초가 · 억원');
- let budgetTable=table(['관리 기준','입고 예산','누계 입고','입고 집행률','예산 잔액','확정 발주'],[
- {cls:'total',cells:['27년 회계년도',fmt(f.b),fmt(f.a),pct(div(f.a,f.b)),fmt(sub(f.b,f.a)),'—']},
- {cells:['27년 상품년도',fmt(f.pb),fmt(f.pa),pct(div(f.pa,f.pb)),fmt(sub(f.pb,f.pa)),fmt(f.po)]}
+ let budgetTable=table(['관리 기준','입고 예산','실제 입고','잔여 입고예정','발주 가능 ROOM'],[
+ {cls:'total',cells:['27년 회계년도',fmt(f.b),fmt(f.a),fmt(f.fy.R)+(f.fy.complete?'':' (일부)'),fmt(f.fy.room)]},
+ {cells:['27년 상품년도',fmt(f.pb),fmt(f.pa),fmt(f.py.R),fmt(f.py.room)+(f.py.provisional?' (잠정)':'')]}
  ]);
  let prodTable=table(['구분','판정 대상','준수','지연완납','미완납/미준수','준수율'],[{cls:'total',cells:['최초 협의 납기',integer(d[3]),integer(d[4]),integer(d[5]),integer(d[6]),pct(d[7])]},
  {cells:['금주 생산 약속',integer(p?.[4]),integer(p?.[7]),'—',integer(p?.[8]),pct(p?.[9])]}]);
- let ops='<div class="grid2 exec-ops">'+panel('예산/발주/입고 현황',budgetTable+'<p class="small-note">회계년도는 모든 상품년도·생산처, 상품년도는 선입고 포함 27상품. '+(same?'':'현재 스냅샷은 선택 주차와 무관. ')+'기준일 '+asof+'</p>'+jumpButton('budget','예산 및 공급 상세'),'입고원가 · 억원')+panel('생산 납기(동인) 현황',prodTable+'<p class="small-note">동인 직접 생산만 집계. 최초 협의 납기 기준일 '+asof+' · 금주 약속은 선택 주차.</p>'+jumpButton('production','동인 납기 상세'),'품번·발주차수 기준')+'</div>';
+ let ops='<div class="grid2 exec-ops">'+panel('예산/발주/입고 현황',budgetTable+'<p class="small-note">ROOM = 입고예산 − 실제 입고 − 확정 발주 잔여원가. 회계년도 잔여는 전체 발주 연결 전 일부 금액이며 ROOM 미산출. '+(same?'':'현재 스냅샷은 선택 주차와 무관. ')+'기준일 '+asof+'</p>'+jumpButton('budget','예산 및 공급 상세'),'입고원가 · 억원')+panel('생산 납기(동인) 현황',prodTable+'<p class="small-note">동인 직접 생산만 집계. 최초 협의 납기 기준일 '+asof+' · 금주 약속은 선택 주차.</p>'+jumpButton('production','동인 납기 상세'),'품번·발주차수 기준')+'</div>';
  return '<div class="cards">'+kpi('금주 전사 실적',money(actual(c.a,c.b,'전사'))+'<small> 억</small>','달성률 '+pct(div(actual(c.a,c.b,'전사'),goal(c.a,c.b,'전사'))))+kpi('금주 리테일 실적',money(rt)+'<small> 억</small>','달성률 '+pct(div(rt,goal(c.a,c.b,'리테일'))))+kpi('금주 신상품 실적',money(actual(c.a,c.b,'리테일','ninitial'))+'<small> 억</small>','리테일 최초가 · 달성률 '+pct(div(actual(c.a,c.b,'리테일','ninitial'),newGoal(c.a,c.b,'리테일','initial'))))+kpi('금주 리테일 MU',fmt(div(ri,rc),2),'할인율 '+pct(sub(1,div(rt,ri)))+' · 원가율 '+pct(div(rc,rt)))+'</div>'+sales+ops+'<details class="detail-collapse"><summary>월별 및 최근 8주 매출 추이</summary>'+trend(c,'monthly')+trend(c,'weekly')+'</details>';
 }
 function snapshotNote(c){return '<p class="small-note">원본 파일 기준일 '+ymd(model.report+6)+'의 계산 결과입니다. 보고 주차 선택과 무관하며, 최신 파일로 다시 불러오면 갱신됩니다.</p>'}
@@ -286,13 +315,36 @@ function fiscalMonthTable(c){
  }
  return table(['입고월','월 입고예산','월 입고실적','실적−예산','입고 집행률','누계 예산','누계 입고실적'],rows)+'<p class="small-note">입고월은 실제 ERP 입고일 기준. 월 중에는 보고 종료일까지의 실적과 월 전체 예산을 비교합니다. 입고자료가 없는 달은 —로 표시하며, 자료 확인 전 0으로 간주하지 않습니다.</p>';
 }
+function amount(v){return fmt(v)+'<small> 억</small>'}
+function flowArrow(){return '<span class="flow-arrow" aria-hidden="true">→</span>'}
+function supplyFlow(kind,rows){
+ let a=supplyTotal(rows),f=kind==='fiscal',label=a.provisional?'잠정 발주 가능 ROOM':'추가 발주 가능 ROOM',partial=f&&!a.complete;
+ let b=a.B,scale=n(b)>0?Math.max(b,(a.A??0)+(a.R??0)):null;
+ let segments=[],seg=(name,value,cl)=>{if(n(value)!==null&&value>0&&scale>0)segments.push('<div class="alloc-segment '+cl+'" style="flex-basis:'+100*value/scale+'%" title="'+esc(name+' '+fmt(value)+'억')+'"><span>'+esc(name)+'</span><b>'+fmt(value)+'억</b></div>')};
+ if(n(b)!==null&&b>0&&n(a.A)!==null&&n(a.R)!==null&&a.A>=0&&a.R>=0){
+  seg('실제 입고',a.A,'received');seg(partial?'확인된 잔여':'잔여 입고예정',a.R,'remaining');
+  if(partial)seg('미확인 / 추가발주 여력 미산출',Math.max(0,b-a.A-a.R),'unknown');else seg('발주 가능 ROOM',Math.max(0,a.room??0),'room');
+ }
+ let bar=segments.length?'<div class="alloc-bar">'+segments.join('')+'</div><div class="alloc-legend"><span><i class="received"></i>실제 입고 '+fmt(a.A)+'억</span><span><i class="remaining"></i>'+(partial?'확인된 잔여 입고계획':'확정발주 잔여 입고예정')+' '+fmt(a.R)+'억</span><span><i class="'+(partial?'unknown':'room')+'"></i>'+(partial?'미확인 (ROOM 아님)':label+' '+fmt(a.room)+'억')+'</span></div>':'<p class="small-note">입고예산과 실제입고·잔여원가 수신 후 배분 그래프 표시</p>';
+ let chips='<div class="supply-steps">'+kpi('① 전체 입고예산',amount(a.B),f?'회계년도 · 모든 상품':'상품년도 · 선입고 포함')+flowArrow()+kpi('② 확정 발주',amount(a.O),partial?'전체 상품 발주 미연결':'현재 발주원가 전체')+flowArrow()+kpi('③ 발주 중 실제 입고',amount(a.M),'품번·발주차수 일치 ERP 입고')+flowArrow()+kpi('④ 잔여 입고예정',amount(a.R),partial?'27상품 확인분만':'확정 발주 미입고 수량 × 최신 원가')+flowArrow()+kpi('⑤ '+label,amount(a.room),partial?'28상품 등 미연결로 산출 보류':'예산 − 전체 실입고 − 잔여 입고예정')+'</div>';
+ let info=partial?'현재 회계년도 잔여 입고예정은 27상품 확인분입니다. 28상품·기타 상품년도 및 납기 미정 건까지 연결한 뒤 전체 확정발주와 ROOM을 계산합니다.':('실제 입고 '+fmt(a.A)+'억 = 발주 매칭 입고 '+fmt(a.M)+'억 + 미매칭 입고 '+fmt(a.gap)+'억. '+(a.provisional?'미매칭 입고 또는 검증 미완료 건이 있어 ROOM은 잠정치입니다. ':'')+'실제 ERP 입고원가와 발주 책정원가의 차이를 반영합니다.');
+ if(n(a.room)!==null&&a.room<0)info+=' 예산 초과 전망 '+fmt(-a.room)+'억.';
+ return chips+bar+'<p class="small-note">'+esc(info)+'</p>';
+}
+function budgetRoomTable(kind,rows){
+ let f=kind==='fiscal',all=supplyTotal(rows);
+ let renderRow=(r,total=false)=>({cls:total?'total':'',cells:[esc(total?'합계':r.g),fmt(r.B),fmt(r.O),fmt(r.M),fmt(r.A),fmt(r.R)+(f&&!r.complete?' (일부)':''),fmt(r.forecast),n(r.room)===null?'—':('<span class="'+(r.room<0?'neg':'room-value')+'">'+fmt(r.room)+'</span>'+(r.provisional?' (잠정)':'')),pct(div(r.forecast,r.B))]});
+ return rows.length?table(['상품군','전체 입고예산','확정 발주','발주 매칭 입고','실제 입고 전체','잔여 입고예정','예상 총입고','발주 가능 ROOM','예산 사용 전망'],[...rows.map(x=>renderRow(x)),renderRow(all,true)]):'<div class="empty">원본 파일 불러오기 후 표시됩니다.</div>';
+}
 function budget(c){
- let f=fiscalSummary();
- let cards='<div class="cards">'+kpi('27년 회계년도 입고예산',fmt(f.b)+'<small> 억</small>','모든 생산처')+kpi('회계년도 누계 입고실적',fmt(f.a)+'<small> 억</small>','집행률 '+pct(div(f.a,f.b)))+kpi('27년 상품년도 입고예산',fmt(f.pb)+'<small> 억</small>','26년 선입고 포함')+kpi('27년 상품 확정 발주',fmt(f.po)+'<small> 억</small>','상품 예산 대비 '+pct(div(f.po,f.pb)))+'</div>';
- return cards+panel('A. 회계년도 기준 · 월별 입고예산 vs 입고실적',fiscalMonthTable(c),'2027년 · 모든 상품 및 생산처 · 입고원가 억원')+
- rawPanel('회계년도 기준 · 상품군별 예산 및 실입고',['상품군','연간 입고예산','27상품 예산','28상품 예산','실제 입고','예산 잔액','입고 집행률'],model.fiscal,[1,2,3,4,7,8,9],['s','m','m','m','m','m','p'],c)+
- rawPanel('B. 상품년도 기준 · 27년 상품 전체 발주 및 입고',['상품군','26년 선입고 예산','27년 본입고 예산','전체 입고예산','확정 발주 현재원가','원가확정액','잔여 발주원가','실제 누계입고','예산 잔액','입고 집행률','발주/예산'],model.productBudget,[1,2,3,4,5,6,7,8,9,10,11],['s','m','m','m','m','m','m','m','m','p','p'],c)+
- panel('향후 입고 전망 · 모든 생산처','<div class="empty">월별 최신 잔여 입고계획을 연결하여 실제 입고 + 잔여 입고예정 = 연말 예상 입고원가를 집계할 예정입니다. 미확정 발주·납기 미정·연체 미입고는 별도 표시합니다.</div>','구조 제안 · 아직 전체 원본 미연결');
+ let fy=budgetRows('fiscal'),py=budgetRows('product'),fyTotal=supplyTotal(fy),pyTotal=supplyTotal(py);
+ let cards='<div class="cards">'+kpi('27년 회계년도 입고예산',amount(fyTotal.B),'실제 입고 '+fmt(fyTotal.A)+'억')+kpi('회계년도 발주 가능 ROOM',amount(fyTotal.room),fyTotal.complete?'확정발주 반영 후':'전체 발주 연결 후 산출')+kpi('27년 상품년도 입고예산',amount(pyTotal.B),'26년 선입고 포함')+kpi('상품년도 '+(pyTotal.provisional?'잠정 ':'')+'발주 가능 ROOM',amount(pyTotal.room),'예상 총입고 '+fmt(pyTotal.forecast)+'억')+'</div>';
+ return cards+
+ panel('A. 회계년도 기준 · 예산 및 추가 발주 가능 ROOM',supplyFlow('fiscal',fy)+budgetRoomTable('fiscal',fy)+snapshotNote(c),'2027년 · 전체 생산처 · 입고원가 억원')+
+ panel('회계년도 기준 · 월별 입고예산 vs 입고실적',fiscalMonthTable(c),'2027년 · 모든 상품 및 생산처 · 입고원가 억원')+
+ panel('B. 상품년도 기준 · 예산 및 추가 발주 가능 ROOM',supplyFlow('product',py)+budgetRoomTable('product',py)+snapshotNote(c),'27년 상품 · 26년 선입고 포함 · 입고원가 억원')+
+ rawPanel('상품년도 기준 · 원가확정 및 발주 상세',['상품군','26년 선입고 예산','27년 본입고 예산','전체 입고예산','확정 발주 현재원가','원가확정액','잔여 발주원가','실제 누계입고','입고 집행률','발주/예산'],model.productBudget,[1,2,3,4,5,6,7,8,10,11],['s','m','m','m','m','m','m','m','p','p'],c)+
+ panel('향후 입고 전망 · 모든 생산처','<div class="empty">월별 최신 잔여 입고계획 연결 예정. 미확정 발주·납기 미정·연체 미입고는 별도 관리하며, 이미 입고된 수량은 잔여에 다시 포함하지 않습니다.</div>','전체 발주 및 월별 납기 원본 연결 후 확정');
 }
 function donginRows(){return model.detail.filter(r=>r[5]==='동인 직접')}
 function production(c){
@@ -314,7 +366,7 @@ async function workbook(file){let get=await unzip(file),wb=xml(await get('xl/wor
 const getRows=(r,start,end=Infinity)=>r.slice(start-1,end).filter(x=>x&&x[1]!==null&&x[1]!==undefined);
 async function parseMain(w,m){let r=await w.read('보고 설정');m.report=serial(r[4]?.[2])??m.report;m.vat=n(r[10]?.[2])??1.1;let v=m.vat;let a=await w.read('일별 실적');m.actual=getRows(a,6).filter(r=>serial(r[1])!==null&&scopeMembers.includes(r[2])).map(r=>({d:serial(r[1]),ch:r[2],g:r[3],qty:n(r[4]),paid:n(r[7])===null?null:r[7]/v,initial:n(r[5])===null?null:r[5]/v,cost:n(r[8]),nqty:n(r[9]),npaid:n(r[12])===null?null:r[12]/v,ninitial:n(r[10])===null?null:r[10]/v,ncost:n(r[13])}));r=await w.read('월 사업계획');m.monthly=getRows(r,6).filter(r=>serial(r[1])!==null&&scopeMembers.includes(r[2])).map(r=>({d:serial(r[1]),ch:r[2],g:r[3],paid:n(r[4]),initial:n(r[5]),npaid:n(r[6]),ninitial:n(r[7]),cost:n(r[10])}));r=await w.read('일별 목표 입력');for(let x of getRows(r,6)){let d=serial(x[1]);if(d!==null)m.daily.set(d,{retail:n(x[12]),wh:n(x[13]),all:n(x[14]),confirmed:x[15]===1});if(d!==null&&(n(x[4])!==null||n(x[5])!==null||n(x[6])!==null))m.official.set(d,{all:n(x[4]),retail:n(x[5]),wh:n(x[6])})}
 r=await w.read('상품군 시즌 일별실적');for(let x of getRows(r,6)){let d=serial(x[1]);if(d===null)continue;for(let [g,se,i] of [['퍼포먼스','SS',4],['퍼포먼스','FW',6],['레저·스포츠','SS',10],['레저·스포츠','FW',12],['레저·스포츠','스포츠 통',14],['용품','통',18],['퍼포먼스','시즌확인',8],['레저·스포츠','시즌확인',16],['분류확인','확인',20]])m.seasonActual.push({d,scope:x[2],g,se,paid:n(x[i])})}
-r=await w.read('입고 실적 RAW');for(let x of getRows(r,6)){let d=serial(x[1]),style=String(x[2]??'').trim();if(d===null||!style||style.startsWith('AY')||!(n(x[9])>0)||x[8]!=='정상입고')continue;let old=m.firstReceipt.get(style);if(old===undefined||d<old)m.firstReceipt.set(style,d)}
+r=await w.read('입고 실적 RAW');m.productReceiptLoaded=w.names.includes('입고 실적 RAW');m.productReceipt=getRows(r,6).filter(x=>serial(x[1])!==null&&x[2]&&['정상입고','입고반품'].includes(x[8])&&n(x[10])!==null).map(x=>({d:serial(x[1]),g:x[3],key:String(x[11]??'').trim(),cost:x[10]/1e8}));for(let x of getRows(r,6)){let d=serial(x[1]),style=String(x[2]??'').trim();if(d===null||!style||style.startsWith('AY')||!(n(x[9])>0)||x[8]!=='정상입고')continue;let old=m.firstReceipt.get(style);if(old===undefined||d<old)m.firstReceipt.set(style,d)}
 r=await w.read('2-2 품번별 판매 TOP');m.top=getRows(r,9,23).filter(r=>r[1]==='리테일'&&groups.includes(r[2]));m.rateTop=getRows(r,29,43).filter(r=>groups.includes(r[1]));for(let x of m.rateTop){if(x[3]&&n(x[4])>0&&n(x[5])!==null&&n(x[6])!==null&&Math.abs(x[5]/x[4]-x[6])<.0001)m.styleRates.push({d:m.report+6,style:String(x[3]).trim(),first:null,inbound:x[4],sold:x[5]})}m.fiscal=getRows(await w.read('2-3 예산 집행 현황'),10,13);m.fiscalPlan=getRows(await w.read('V8 입고예산 RAW'),6).filter(x=>n(x[1])!==null&&n(x[3])!==null&&n(x[8])!==null).map(x=>({y:x[1],py:x[2],mo:x[3],g:x[4],cost:x[8]}));m.fiscalReceipt=getRows(await w.read('회계년도 입고 RAW'),6).filter(x=>serial(x[1])!==null&&n(x[5])!==null).map(x=>({d:serial(x[1]),g:x[3],cost:x[5]}));m.productBudget=getRows(await w.read('2-4 상품년도 예산'),9,12);r=await w.read('3 생산 납기관리');m.production=getRows(r,10,13);m.producer=getRows(r,18,22);m.promise=getRows(await w.read('3-1 주간 입고 약속'),10,12);m.detail=getRows(await w.read('3-2 품번별 납기 상세'),6).filter(r=>groups.includes(r[1])&&r[3]);}
 async function parsePlan(w,m){let r=await w.read('일별 배분 RAW');m.nt=getRows(r,6).filter(r=>serial(r[1])!==null&&['리테일','총판'].includes(r[2])).map(r=>({d:serial(r[1]),scope:r[2],g:r[3],se:r[4],qty:n(r[13]),initial:n(r[14]),paid:n(r[15]),cost:n(r[16])}));r=await w.read('영업계획 및 구상');for(let x of getRows(r,6)){let d=serial(x[1]);if(d!==null&&(n(x[4])!==null||n(x[7])!==null||n(x[10])!==null))m.official.set(d,{all:n(x[4]),retail:n(x[7]),wh:n(x[10])})}}
 async function parseSalesDetail(w,m){
