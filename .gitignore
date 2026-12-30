@@ -1,0 +1,10 @@
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.json
+*.png
+*.jpg
+*.webp
+data/
+.env*
